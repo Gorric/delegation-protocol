@@ -68,6 +68,7 @@ dp_json_get() {
   if [[ "$reader" == "python3" || "$reader" == "python" ]]; then
     "$reader" -c '
 import json, sys
+sys.stdout.reconfigure(newline="\n")
 def render(item):
     if isinstance(item, bool):
         return "true" if item else "false"
@@ -161,15 +162,24 @@ dp_load_config() {
   # process substitution, whose exit status is not observable, so a file
   # that does not parse must be caught by an earlier read first.
   out="$(dp_json_get "$machine_file" worker)" || return 1
+  # Strip a trailing carriage return from every value. Python's text-mode
+  # stdout translates \n to \r\n on Windows, so a value arrives as "x\r" and
+  # an array element of "{binary}\r" silently matches no placeholder and is
+  # executed as a command. Invisible in terminal output; exits 127.
+  out="${out%$'\r'}"
   DP_WORKER="$out"
   out="$(dp_json_get "$machine_file" binary)" || return 1
+  out="${out%$'\r'}"
   DP_BINARY="$out"
   out="$(dp_json_get "$machine_file" model)" || return 1
+  out="${out%$'\r'}"
   machine_model="$out"
   out="$(dp_json_get "$machine_file" host)" || return 1
+  out="${out%$'\r'}"
   DP_HOST="$out"
 
   out="$(dp_json_get "$machine_file" stdin)" || return 1
+  out="${out%$'\r'}"
   if [[ "$out" == "true" ]]; then
     DP_STDIN="true"
   else
@@ -177,6 +187,7 @@ dp_load_config() {
   fi
 
   out="$(dp_json_get "$machine_file" timeout_seconds)" || return 1
+  out="${out%$'\r'}"
   if [[ -z "$out" ]]; then
     DP_TIMEOUT="3600"
   else
@@ -185,14 +196,18 @@ dp_load_config() {
 
   DP_COMMAND=()
   while IFS= read -r line; do
+    line="${line%$'\r'}"
     DP_COMMAND+=("$line")
   done < <(dp_json_get "$machine_file" command)
 
   out="$(dp_json_get "$repo_file" model)" || return 1
+  out="${out%$'\r'}"
   repo_model="$out"
   out="$(dp_json_get "$repo_file" worker_rules)" || return 1
+  out="${out%$'\r'}"
   DP_WORKER_RULES="$out"
   out="$(dp_json_get "$repo_file" artifact_dir)" || return 1
+  out="${out%$'\r'}"
   if [[ -z "$out" ]]; then
     DP_ARTIFACT_DIR=".delegate"
   else
@@ -201,6 +216,7 @@ dp_load_config() {
 
   DP_VERIFY=()
   while IFS= read -r line; do
+    line="${line%$'\r'}"
     DP_VERIFY+=("$line")
   done < <(dp_json_get "$repo_file" verify)
 
