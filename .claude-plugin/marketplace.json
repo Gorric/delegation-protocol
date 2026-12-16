@@ -1,0 +1,14 @@
+{
+  "name": "delegation-protocol",
+  "owner": {
+    "name": "Gorric",
+    "url": "https://github.com/Gorric"
+  },
+  "plugins": [
+    {
+      "name": "delegation-protocol",
+      "source": "./",
+      "description": "Plan, spec, and review code changes while a separate cheaper worker model writes every line of code."
+    }
+  ]
+}

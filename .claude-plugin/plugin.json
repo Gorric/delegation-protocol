@@ -1,0 +1,11 @@
+{
+  "name": "delegation-protocol",
+  "description": "Plan, spec, and review code changes while a separate cheaper worker model writes every line of code.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gorric",
+    "url": "https://github.com/Gorric"
+  },
+  "homepage": "https://github.com/Gorric/delegation-protocol",
+  "license": "MIT"
+}
