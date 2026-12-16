@@ -99,7 +99,11 @@ case_no_config() {
     no "case_no_config: missing config fails with setup guidance" "could not write the spec file"; return; }
   (
     cd "$ws" || exit 1
+    # Pin the worker binary to the stub in every case. A test must never be
+    # able to launch a real worker: an earlier run of this suite spawned real
+    # worker processes that had to be killed by process id.
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     "$ws/scripts/delegate.sh" "$ws/spec.md"
   ) >"$out" 2>&1
   rc=$?
@@ -124,6 +128,7 @@ case_missing_rules() {
   (
     cd "$ws" || exit 1
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     export FAKE_WORKER_ARGV_FILE="$ws/argv.txt"
     "$ws/scripts/delegate.sh" "$ws/spec.md"
   ) >"$ws/out.txt" 2>&1
@@ -148,6 +153,7 @@ case_rules_prepended() {
   (
     cd "$ws" || exit 1
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     export FAKE_WORKER_ARGV_FILE="$ws/argv.txt"
     "$ws/scripts/delegate.sh" "$ws/spec.md"
   ) >"$ws/out.txt" 2>&1
@@ -182,6 +188,7 @@ case_stdin_mode() {
   (
     cd "$ws" || exit 1
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     export FAKE_WORKER_ARGV_FILE="$ws/argv.txt"
     export FAKE_WORKER_STDIN_FILE="$ws/stdin.txt"
     "$ws/scripts/delegate.sh" "$ws/spec.md"
@@ -209,6 +216,7 @@ case_spec_path_with_space() {
   (
     cd "$ws" || exit 1
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     export FAKE_WORKER_ARGV_FILE="$ws/argv.txt"
     "$ws/scripts/delegate.sh" "$ws/my spec file.md"
   ) >"$ws/out.txt" 2>&1
@@ -234,6 +242,7 @@ case_silent_worker() {
   (
     cd "$ws" || exit 1
     export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
     export FAKE_WORKER_SILENT=1
     "$ws/scripts/delegate.sh" "$ws/spec.md"
   ) >"$ws/out.txt" 2>&1
@@ -263,6 +272,7 @@ case_stamp_collision() {
     (
       cd "$ws" || exit 1
       export DP_CONFIG_HOME="$ws/cfghome"
+      export OC_BIN="$ws/tests/fake-worker.sh"
       "$ws/scripts/delegate.sh" "$ws/spec.md"
     ) >"$ws/out$i.txt" 2>&1
   done
