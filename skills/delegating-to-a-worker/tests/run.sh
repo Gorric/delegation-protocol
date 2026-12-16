@@ -48,8 +48,13 @@ new_workspace() {
     git init -q || exit 1
     git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init || exit 1
     mkdir -p "scripts" "tests" || exit 1
+    # The runner sources scripts/config.sh from its own directory, so the
+    # workspace needs the library too. Copying only the runner produced a
+    # suite that failed every case because nothing could launch.
     cp "$SKILL_DIR/scripts/delegate.sh" "scripts/delegate.sh" || exit 1
     chmod +x "scripts/delegate.sh" || exit 1
+    cp "$SKILL_DIR/scripts/config.sh" "scripts/config.sh" || exit 1
+    chmod +x "scripts/config.sh" || exit 1
     cp "$SKILL_DIR/tests/fake-worker.sh" "tests/fake-worker.sh" || exit 1
     chmod +x "tests/fake-worker.sh" || exit 1
     printf '%s\n' 'RULES-SENTINEL-LINE' > "WORKER-RULES.md" || exit 1
