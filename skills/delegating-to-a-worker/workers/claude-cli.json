@@ -1,0 +1,9 @@
+{
+  "worker": "claude-cli",
+  "binaries": ["claude"],
+  "command": ["{binary}", "-p", "--model", "{model}"],
+  "stdin": true,
+  "model_example": "claude-sonnet-5",
+  "verified": false,
+  "notes": "Written from the documented interface and never run. Uses stdin so the prompt never passes through argv. Delegating to the same model family that is planning defeats most of the point; this exists for a cheaper tier."
+}

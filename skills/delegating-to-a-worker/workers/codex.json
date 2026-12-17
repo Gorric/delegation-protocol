@@ -1,0 +1,9 @@
+{
+  "worker": "codex",
+  "binaries": ["codex"],
+  "command": ["{binary}", "exec", "{prompt_text}"],
+  "stdin": false,
+  "model_example": "o4-mini",
+  "verified": false,
+  "notes": "Written from the documented interface and never run. Check whether your version wants a model flag and whether 'exec' is still the non-interactive subcommand."
+}
