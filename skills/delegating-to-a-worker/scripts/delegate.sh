@@ -47,7 +47,11 @@ if [[ $# -lt 1 || -z "${1:-}" ]]; then
 fi
 
 mkdir -p "$DP_ARTIFACT_DIR"
-STAMP="$(date +%Y%m%d-%H%M%S)"
+# The process id keeps the stamp unique: two runs starting in the same second
+# would otherwise write the same three paths, and the later would overwrite the
+# earlier one's transcript. The sub-second date format is not an option -- it
+# is GNU-only and prints a literal letter on macOS.
+STAMP="$(date +%Y%m%d-%H%M%S)-$$"
 LOG="$DP_ARTIFACT_DIR/$STAMP.log"
 SPEC_COPY="$DP_ARTIFACT_DIR/$STAMP.spec.md"
 SUMMARY="$DP_ARTIFACT_DIR/$STAMP.summary.md"
