@@ -1,0 +1,9 @@
+{
+  "worker": "generic",
+  "binaries": [],
+  "command": ["{binary}", "{prompt_file}"],
+  "stdin": false,
+  "model_example": "",
+  "verified": false,
+  "notes": "Bring your own command. Substituted whole: {binary}, {model}, {prompt_text}, {prompt_file}. Set stdin true to send the prompt on standard input instead of substituting {prompt_text}. Elements are never re-quoted or passed through a shell."
+}

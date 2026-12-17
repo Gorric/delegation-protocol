@@ -1,0 +1,9 @@
+{
+  "worker": "opencode",
+  "binaries": ["opencode", "opencode-cli"],
+  "command": ["{binary}", "run", "-m", "{model}", "{prompt_text}"],
+  "stdin": false,
+  "model_example": "provider/model:tag",
+  "verified": true,
+  "notes": "The only preset that has actually been run. Takes the prompt as a single argument. Some installations ship two binaries where only one can read the session database; prefer an explicit path over whatever resolves on PATH."
+}
