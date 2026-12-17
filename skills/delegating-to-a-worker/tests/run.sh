@@ -5,7 +5,7 @@
 # These tests describe the configured runner: a machine config at
 # $DP_CONFIG_HOME/config.json (default $HOME/.config/delegation-protocol) and
 # a repository config at ./.delegate/config.json, repository keys overriding
-# machine keys. The stub worker (tests/fake-worker.sh) stands in for opencode
+# machine keys. The stub worker (tests/fake-worker.sh) stands in for the real worker
 # via the config's `binary`, so nothing here touches a model host.
 #
 # They are expected to FAIL against the current runner, which reads no config
@@ -268,29 +268,79 @@ case_silent_worker() {
 # 7. Two runs starting in the same second must not overwrite each other's
 # transcript: the artifact directory ends up with two distinct *.log files.
 case_stamp_collision() {
-  local ws i count f
+  local ws b_ws f a_base a_ok pids i pid b_count detail
+  # The old body ran the runner twice in sequence and counted two logs. The
+  # stub returns in milliseconds, so whether the two runs shared a clock
+  # second was chance: the case passed on a fast machine without ever testing
+  # a collision. Two assertions replace it, both of which must hold.
+
+  # A -- the stamp carries a uniqueness component. Deterministic: it asks what
+  # the name is, not whether two runs happened to collide.
   ws="$(new_workspace)" || { no "case_stamp_collision: two runs in the same second keep two distinct logs" "could not create a workspace"; return; }
   write_config "$ws" false || { no "case_stamp_collision: two runs in the same second keep two distinct logs" "could not write the config"; return; }
   printf 'SPEC-SENTINEL-LINE\n' > "$ws/spec.md" || {
     no "case_stamp_collision: two runs in the same second keep two distinct logs" "could not write the spec file"; return; }
-  for i in 1 2; do
-    (
-      cd "$ws" || exit 1
-      export DP_CONFIG_HOME="$ws/cfghome"
-      export OC_BIN="$ws/tests/fake-worker.sh"
-      "$ws/scripts/delegate.sh" "$ws/spec.md"
-    ) >"$ws/out$i.txt" 2>&1
-  done
-  count=0
+  (
+    cd "$ws" || exit 1
+    export DP_CONFIG_HOME="$ws/cfghome"
+    export OC_BIN="$ws/tests/fake-worker.sh"
+    "$ws/scripts/delegate.sh" "$ws/spec.md"
+  ) >"$ws/outA.txt" 2>&1
+  a_base=""
   for f in "$ws"/.delegate/*.log; do
     [[ -e "$f" ]] || continue
-    count=$((count + 1))
+    a_base="${f##*/}"
+    break
   done
-  if [[ "$count" -eq 2 ]]; then
+  a_ok=no
+  if [[ -n "$a_base" ]] && printf '%s' "$a_base" | grep -Eq '^[0-9]{8}-[0-9]{6}-[0-9]+\.log$'; then
+    a_ok=yes
+  fi
+  if [[ "$a_ok" = yes ]]; then
+    detail="A ok: log basename '$a_base' carries the uniqueness component"
+  else
+    detail="A FAIL: log basename '${a_base:-<none>}' does not match ^[0-9]{8}-[0-9]{6}-[0-9]+[.]log\$"
+  fi
+
+  # B -- concurrent runs do not collide. Five runs started at once must leave
+  # five logs; waited on by process id so the case cannot return early.
+  b_ws="$(new_workspace)" || {
+    no "case_stamp_collision: two runs in the same second keep two distinct logs" \
+      "$detail; could not create the second workspace"; return; }
+  write_config "$b_ws" false || {
+    no "case_stamp_collision: two runs in the same second keep two distinct logs" \
+      "$detail; could not write the second config"; return; }
+  printf 'SPEC-SENTINEL-LINE\n' > "$b_ws/spec.md" || {
+    no "case_stamp_collision: two runs in the same second keep two distinct logs" \
+      "$detail; could not write the second spec file"; return; }
+  pids=()
+  for i in 1 2 3 4 5; do
+    (
+      cd "$b_ws" || exit 1
+      export DP_CONFIG_HOME="$b_ws/cfghome"
+      export OC_BIN="$b_ws/tests/fake-worker.sh"
+      "$b_ws/scripts/delegate.sh" "$b_ws/spec.md"
+    ) >"$b_ws/out$i.txt" 2>&1 &
+    pids+=("$!")
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid"
+  done
+  b_count=0
+  for f in "$b_ws"/.delegate/*.log; do
+    [[ -e "$f" ]] || continue
+    b_count=$((b_count + 1))
+  done
+  if [[ "$b_count" -eq 5 ]]; then
+    detail="$detail; B ok: five concurrent runs left $b_count logs"
+  else
+    detail="$detail; B FAIL: five concurrent runs left $b_count logs under $b_ws/.delegate, expected 5"
+  fi
+
+  if [[ "$a_ok" = yes && "$b_count" -eq 5 ]]; then
     ok "case_stamp_collision: two runs in the same second keep two distinct logs"
   else
-    no "case_stamp_collision: two runs in the same second keep two distinct logs" \
-      "expected 2 distinct *.log files under $ws/.delegate, found $count"
+    no "case_stamp_collision: two runs in the same second keep two distinct logs" "$detail"
   fi
 }
 
