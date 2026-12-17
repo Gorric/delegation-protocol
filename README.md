@@ -22,7 +22,13 @@ description of a discipline rather than the discipline itself.
 
 ## Install
 
-As a plugin, from this repository's git URL:
+As a plugin, in one step on Claude Code 2.1.275 or later:
+
+```
+/plugin install delegation-protocol --marketplace Gorric/delegation-protocol
+```
+
+On earlier versions, add the marketplace first:
 
 ```
 /plugin marketplace add https://github.com/Gorric/delegation-protocol

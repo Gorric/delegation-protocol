@@ -1,5 +1,6 @@
 {
   "name": "delegation-protocol",
+  "description": "The delegation protocol: one skill for planning, specifying, and reviewing work that a separate cheaper worker model writes.",
   "owner": {
     "name": "Gorric",
     "url": "https://github.com/Gorric"
