@@ -21,6 +21,21 @@
 # directory are not hardcoded here; they are read from the machine and
 # repository config by scripts/config.sh (sourced below). Override the binary
 # for one call with OC_BIN.
+# Everything below runs inside one brace group, and the body is deliberately
+# left unindented so that this wrapper stays a small change rather than a
+# rewrite of every line.
+#
+# The braces are not style. bash reads a script lazily, by byte offset, as it
+# executes: it parses one command, runs it, then seeks on for the next. A task
+# that edits THIS file while this file is the script driving it therefore makes
+# the running shell resume at an offset that no longer means anything, and it
+# dies with a syntax error pointing at a line that is perfectly valid. Worse
+# than the error, it dies without reaping the worker it launched, and those
+# orphans hold the worker's single-instance lock -- so the NEXT delegation fails
+# with a silent, unrelated-looking symptom (exit 1, an empty log, no summary).
+# A brace group is one compound command, so bash must parse all of it before
+# running any of it, and the file can be rewritten underneath a live run.
+{
 set -uo pipefail
 
 # Source the config library from this script's own directory. readlink -f is
@@ -171,3 +186,4 @@ if [[ ! -s "$SUMMARY" ]]; then
   exit 65
 fi
 exit "$CODE"
+}
